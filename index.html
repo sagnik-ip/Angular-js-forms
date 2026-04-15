@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="ngFormsApp">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AngularJS Forms — Live Demo</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#060606;
+  --surface:#0d0d0d;
+  --surface2:#141414;
+  --border:#2a2a2a;
+  --border-hi:#444;
+  --text:#e8e8e8;
+  --muted:#888;
+  --acc:#b8ff57;
+  --acc-dim:rgba(184,255,87,.1);
+  --acc-mid:rgba(184,255,87,.25);
+  --red:#ff4444;
+  --red-dim:rgba(255,68,68,.1);
+  --mono:'Courier New',Courier,monospace;
+  --display:'Impact','Arial Narrow',Arial,sans-serif;
+}
+
+html,body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:18px;min-height:100vh;line-height:1.65}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(184,255,87,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(184,255,87,.02) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);
+}
+*{position:relative;z-index:2}
+
+header{
+  text-align:center;padding:2.2rem 1rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(to bottom,#000,var(--bg));
+}
+.sys-tag{
+  font-size:.75rem;letter-spacing:.2em;color:var(--acc);
+  border:1px solid var(--acc);padding:.25rem 1rem;border-radius:2px;
+  display:inline-block;margin-bottom:1rem;
+  animation:blink-b 2.5s ease-in-out infinite;
+}
+@keyframes blink-b{0%,100%{border-color:var(--acc);color:var(--acc)}50%{border-color:rgba(184,255,87,.25);color:rgba(184,255,87,.4)}}
+
+h1{
+  font-family:var(--display);font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:800;letter-spacing:-.01em;line-height:.92;
+  color:#fff;text-transform:uppercase;
+}
+h1 em{color:var(--acc);font-style:normal}
+.tagline{font-size:.85rem;letter-spacing:.18em;color:var(--muted);margin-top:.7rem;text-transform:uppercase}
+
+nav{
+  display:flex;gap:0;border-bottom:1px solid var(--border);
+  overflow-x:auto;background:var(--surface);
+}
+nav::-webkit-scrollbar{height:2px}
+nav::-webkit-scrollbar-thumb{background:var(--border-hi)}
+.tb{
+  flex:1;min-width:130px;padding:.85rem .8rem;
+  font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+  background:transparent;border:none;border-right:1px solid var(--border);
+  cursor:pointer;transition:all .18s;text-align:center;
+}
+.tb:last-child{border-right:none}
+.tb:hover{color:var(--text);background:var(--surface2)}
+.tb.on{color:var(--acc);background:var(--acc-dim);border-bottom:3px solid var(--acc);margin-bottom:-1px}
+.tb .num{display:block;font-size:.65rem;opacity:.45;margin-bottom:.12rem}
+
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:1400px;margin:0 auto;min-height:calc(100vh - 210px)}
+@media(max-width:840px){.wrap{grid-template-columns:1fr}}
+.col{padding:2rem 2rem;border-right:1px solid var(--border)}
+.col:last-child{border-right:none}
+
+.sl{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1.1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.sl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.ctag{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.2rem .7rem;border-radius:2px;display:inline-block;margin-bottom:.9rem}
+.g{background:var(--acc-dim);color:var(--acc);border:1px solid rgba(184,255,87,.35)}
+.w{background:rgba(255,255,255,.04);color:#aaa;border:1px solid #2e2e2e}
+.r{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,68,68,.3)}
+
+.desc{font-size:.9rem;color:#888;line-height:1.75;margin-bottom:1.1rem}
+
+.field{margin-bottom:1.3rem}
+label{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+input,select,textarea{
+  width:100%;background:transparent;border:1px solid var(--border);border-radius:2px;
+  color:var(--text);font-family:var(--mono);font-size:1rem;padding:.65rem .9rem;
+  outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none;
+}
+select{background:var(--surface)}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input.ng-dirty.ng-valid{border-color:rgba(184,255,87,.55)}
+input.ng-dirty.ng-invalid{border-color:var(--red)}
+select option{background:#111}
+
+.err{font-size:.78rem;color:var(--red);margin-top:.35rem;display:flex;align-items:center;gap:.35rem}
+.err::before{content:'ERR>';opacity:.7}
+.ok{font-size:.78rem;color:var(--acc);margin-top:.35rem}
+.ok::before{content:'OK> '}
+
+.btn{font-family:var(--mono);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;padding:.7rem 1.6rem;border-radius:2px;cursor:pointer;transition:all .15s;border:1px solid}
+.btn-p{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700}
+.btn-p:hover:not(:disabled){background:#ccff77}
+.btn-p:disabled{opacity:.2;cursor:not-allowed}
+.btn-s{background:transparent;color:var(--muted);border-color:var(--border)}
+.btn-s:hover{color:var(--text);border-color:var(--border-hi)}
+.btn-row{display:flex;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+
+.code{
+  background:#000;border:1px solid var(--border);border-radius:2px;
+  padding:1.1rem;font-family:var(--mono);font-size:.88rem;
+  line-height:1.9;overflow-x:auto;white-space:pre;
+}
+.kw{color:var(--acc)}
+.at{color:#ccc}
+.vl{color:#fff}
+.cm{color:#666}
+.tg{color:#888}
+
+.mirror{
+  background:#000;border:1px solid rgba(184,255,87,.2);border-radius:2px;
+  padding:1rem 1.1rem;font-family:var(--mono);font-size:.9rem;
+  line-height:2;min-height:60px;color:#999;
+}
+.mirror .v{color:var(--acc)}
+
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.8rem 0}
+.chip{
+  display:flex;align-items:center;gap:.55rem;
+  border:1px solid var(--border);border-radius:2px;
+  padding:.6rem .9rem;font-size:.85rem;color:var(--muted);
+  transition:all .22s;
+}
+.chip.on{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.chip-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+.str-bar{height:4px;background:var(--border);border-radius:0;margin-top:.5rem}
+.str-fill{height:100%;transition:width .35s,background .35s}
+.str-lbl{font-size:.75rem;color:var(--muted);margin-top:.3rem}
+
+.success{
+  border:1px solid var(--acc);border-radius:2px;background:var(--acc-dim);
+  padding:2rem;text-align:center;margin-top:1rem;
+}
+.success .tick{font-size:2.5rem;color:var(--acc);display:block;margin-bottom:.5rem}
+.success h3{font-family:var(--display);font-size:2rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+.success p{font-size:.85rem;color:rgba(184,255,87,.6);margin-top:.4rem}
+
+.ebadge{
+  font-size:.72rem;letter-spacing:.08em;
+  background:var(--red-dim);color:var(--red);border:1px solid rgba(255,68,68,.3);
+  border-radius:2px;padding:.1rem .5rem;margin-left:.4rem;
+}
+.ccount{font-size:.75rem;color:var(--muted);text-align:right;margin-top:.25rem}
+hr{border:none;border-top:1px solid var(--border);margin:1.4rem 0}
+.pill{font-family:var(--mono);font-size:.82rem;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:2px;padding:.05rem .45rem;color:#ccc}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:fadeUp .28s ease both}
+</style>
+</head>
+<body ng-controller="Ctrl as vm">
+
+<header>
+  <div class="sys-tag">// sys :: angularjs_forms_demo v2.0 active</div>
+  <h1>Handling <em>Forms</em><br>in AngularJS</h1>
+  <p class="tagline">Two-Way Binding &nbsp;/&nbsp; Validation &nbsp;/&nbsp; State &nbsp;/&nbsp; Submit</p>
+</header>
+
+<nav>
+  <button class="tb" ng-class="{on:vm.tab===1}" ng-click="vm.tab=1"><span class="num">01 //</span>ng-model</button>
+  <button class="tb" ng-class="{on:vm.tab===2}" ng-click="vm.tab=2"><span class="num">02 //</span>Validation</button>
+  <button class="tb" ng-class="{on:vm.tab===3}" ng-click="vm.tab=3"><span class="num">03 //</span>Form States</button>
+  <button class="tb" ng-class="{on:vm.tab===4}" ng-click="vm.tab=4"><span class="num">04 //</span>Error Msgs</button>
+  <button class="tb" ng-class="{on:vm.tab===5}" ng-click="vm.tab=5"><span class="num">05 //</span>Submit Flow</button>
+</nav>
+
+<!-- TAB 1 -->
+<div class="wrap fade" ng-if="vm.tab===1">
+  <div class="col">
+    <div class="sl">Input Layer</div>
+    <span class="ctag g">concept // ng-model</span>
+    <p class="desc">Type in any field. The <span class="pill">$scope</span> updates instantly — no button, no event handler. That is two-way binding.</p>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" ng-model="vm.u.username" placeholder="e.g. neo_2099">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" ng-model="vm.u.email" placeholder="neo@matrix.io">
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select ng-model="vm.u.role">
+        <option value="">— select role —</option>
+        <option value="Developer">Developer</option>
+        <option value="Designer">Designer</option>
+        <option value="Architect">Architect</option>
+      </select>
+    </div>
+    <div class="code"><span class="tg">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"text"</span>
+  <span class="kw">ng-model</span>=<span class="vl">"vm.user.username"</span>
+<span class="tg">&gt;</span>
+<span class="cm">// view ↕ model stay in sync</span></div>
+  </div>
+  <div class="col">
+    <div class="sl">Live Model Mirror</div>
+    <span class="ctag w">$scope synced</span>
+    <p class="desc">Reactive variable values — updating as you type.</p>
+    <div class="mirror">vm.user.username = <span class="v">"{{vm.u.username||'…'}}"</span>
+vm.user.email    = <span class="v">"{{vm.u.email||'…'}}"</span>
+vm.user.role     = <span class="v">"{{vm.u.role||'…'}}"</span></div>
+    <div class="sl" style="margin-top:1.4rem">JSON snapshot</div>
+    <div class="mirror" style="white-space:pre;font-size:.7rem">{{vm.u|json}}</div>
+    <div class="sl" style="margin-top:1.4rem">Digest cycle</div>
+    <div class="code"><span class="cm">① user types → DOM event fires</span>
+<span class="cm">② AngularJS $digest runs</span>
+<span class="kw">③ $scope updated automatically</span>
+<span class="cm">④ all bound views re-render</span></div>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="wrap fade" ng-if="vm.tab===2">
+  <div class="col">
+    <div class="sl">Validation Rules</div>
+    <span class="ctag g">concept // built-in directives</span>
+    <p class="desc">AngularJS intercepts HTML5 attributes and wires up validation automatically.</p>
+    <form name="vf" novalidate>
+      <div class="field">
+        <label>Username* (3–12 chars, a-z _)</label>
+        <input type="text" name="un" ng-model="vm.v.un" required minlength="3" maxlength="12" ng-pattern="/^[a-z_]+$/" placeholder="only a-z and _">
+        <div ng-show="vf.un.$dirty">
+          <div class="err" ng-show="vf.un.$error.required">field is required</div>
+          <div class="err" ng-show="vf.un.$error.minlength">minimum 3 characters</div>
+          <div class="err" ng-show="vf.un.$error.pattern">lowercase letters and _ only</div>
+          <div class="ok" ng-show="vf.un.$valid">field valid</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email*</label>
+        <input type="email" name="em" ng-model="vm.v.em" required placeholder="user@domain.com">
+        <div ng-show="vf.em.$dirty">
+          <div class="err" ng-show="vf.em.$error.required">email is required</div>
+          <div class="err" ng-show="vf.em.$error.email">invalid email format</div>
+          <div class="ok" ng-show="vf.em.$valid">email valid</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Age (18–99)</label>
+        <input type="number" name="ag" ng-model="vm.v.ag" min="18" max="99" placeholder="18">
+        <div ng-show="vf.ag.$dirty">
+          <div class="err" ng-show="vf.ag.$error.min">must be at least 18</div>
+          <div class="err" ng-show="vf.ag.$error.max">must be 99 or below</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Phone (10 digits)</label>
+        <input type="text" name="ph" ng-model="vm.v.ph" ng-pattern="/^\d{10}$/" placeholder="9876543210">
+        <div class="err" ng-show="vf.ph.$dirty && vf.ph.$error.pattern">exactly 10 digits required</div>
+      </div>
+    </form>
+  </div>
+  <div class="col">
+    <div class="sl">Directive Reference</div>
+    <span class="ctag w">html5 + angular</span>
+    <div class="code"><span class="tg">&lt;input</span>
+  <span class="kw">required</span>              <span class="cm">→ must not be empty</span>
+  <span class="kw">minlength</span>=<span class="vl">"3"</span>       <span class="cm">→ min chars</span>
+  <span class="kw">maxlength</span>=<span class="vl">"20"</span>      <span class="cm">→ max chars</span>
+  <span class="kw">type</span>=<span class="vl">"email"</span>        <span class="cm">→ email format</span>
+  <span class="kw">type</span>=<span class="vl">"number"</span>       <span class="cm">→ numeric only</span>
+  <span class="kw">min</span>=<span class="vl">"0"</span> <span class="kw">max</span>=<span class="vl">"100"</span>  <span class="cm">→ number range</span>
+  <span class="kw">ng-pattern</span>=<span class="vl">"/regex/"</span><span class="cm">→ custom regex</span>
+<span class="tg">&gt;</span></div>
+    <div class="sl" style="margin-top:1.4rem">Live $valid states</div>
+    <div class="mirror">vf.un.$valid = <span class="v">{{!!vf.un.$valid|json}}</span>
+vf.em.$valid = <span class="v">{{!!vf.em.$valid|json}}</span>
+vf.ag.$valid = <span class="v">{{!!vf.ag.$valid|json}}</span>
+vf.ph.$valid = <span class="v">{{!!vf.ph.$valid|json}}</span></div>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div class="wrap fade" ng-if="vm.tab===3">
+  <div class="col">
+    <div class="sl">Interact to trigger states</div>
+    <span class="ctag g">concept // form states</span>
+    <p class="desc">Edit the fields below — the state chips update in real time.</p>
+    <form name="sf" novalidate>
+      <div class="field">
+        <label>Username*</label>
+        <input type="text" name="su" ng-model="vm.s.u" required minlength="3" placeholder="type something…">
+      </div>
+      <div class="field">
+        <label>Email*</label>
+        <input type="email" name="se" ng-model="vm.s.e" required placeholder="you@example.com">
+      </div>
+    </form>
+    <hr>
+    <div class="sl">Form-level</div>
+    <div class="chips">
+      <div class="chip" ng-class="{on:sf.$valid}"><div class="chip-dot"></div>$valid</div>
+      <div class="chip" ng-class="{on:sf.$invalid}"><div class="chip-dot"></div>$invalid</div>
+      <div class="chip" ng-class="{on:sf.$dirty}"><div class="chip-dot"></div>$dirty</div>
+      <div class="chip" ng-class="{on:sf.$pristine}"><div class="chip-dot"></div>$pristine</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="sl">Field-level: sf.su</div>
+    <div class="chips">
+      <div class="chip" ng-class="{on:sf.su.$valid}"><div class="chip-dot"></div>$valid</div>
+      <div class="chip" ng-class="{on:sf.su.$invalid}"><div class="chip-dot"></div>$invalid</div>
+      <div class="chip" ng-class="{on:sf.su.$dirty}"><div class="chip-dot"></div>$dirty</div>
+      <div class="chip" ng-class="{on:sf.su.$pristine}"><div class="chip-dot"></div>$pristine</div>
+    </div>
+    <div class="sl" style="margin-top:1.1rem">Field-level: sf.se</div>
+    <div class="chips">
+      <div class="chip" ng-class="{on:sf.se.$valid}"><div class="chip-dot"></div>$valid</div>
+      <div class="chip" ng-class="{on:sf.se.$invalid}"><div class="chip-dot"></div>$invalid</div>
+      <div class="chip" ng-class="{on:sf.se.$dirty}"><div class="chip-dot"></div>$dirty</div>
+      <div class="chip" ng-class="{on:sf.se.$pristine}"><div class="chip-dot"></div>$pristine</div>
+    </div>
+    <hr>
+    <div class="code"><span class="cm">// field-level state table</span>
+<span class="at">myForm.field.$valid</span>    <span class="cm">→ passes rules</span>
+<span class="at">myForm.field.$invalid</span>  <span class="cm">→ fails a rule</span>
+<span class="at">myForm.field.$dirty</span>    <span class="cm">→ user typed</span>
+<span class="at">myForm.field.$pristine</span> <span class="cm">→ never touched</span>
+<span class="at">myForm.field.$error</span>    <span class="cm">→ error object</span></div>
+  </div>
+</div>
+
+<!-- TAB 4 -->
+<div class="wrap fade" ng-if="vm.tab===4">
+  <div class="col">
+    <div class="sl">Smart Error Feedback</div>
+    <span class="ctag r">concept // $error object</span>
+    <p class="desc">Errors surface only after the user touches a field — preventing noise before they start.</p>
+    <form name="ef" novalidate>
+      <div class="field">
+        <label>Full Name* (4–30 chars)</label>
+        <input type="text" name="fn" ng-model="vm.e.fn" required minlength="4" maxlength="30" placeholder="enter your name">
+        <div ng-show="ef.fn.$dirty">
+          <div class="err" ng-show="ef.fn.$error.required">name is required</div>
+          <div class="err" ng-show="ef.fn.$error.minlength">minimum 4 characters</div>
+          <div class="err" ng-show="ef.fn.$error.maxlength">maximum 30 characters</div>
+          <div class="ok" ng-show="ef.fn.$valid">looks good</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Password* (8+ chars, 1 uppercase, 1 digit)</label>
+        <input type="password" name="pw" ng-model="vm.e.pw" required minlength="8"
+               ng-pattern="/^(?=.*[A-Z])(?=.*\d).+$/"
+               ng-change="vm.calcStr()" placeholder="min 8 chars">
+        <div ng-show="ef.pw.$dirty">
+          <div class="err" ng-show="ef.pw.$error.required">password required</div>
+          <div class="err" ng-show="ef.pw.$error.minlength">min 8 characters</div>
+          <div class="err" ng-show="ef.pw.$error.pattern && !ef.pw.$error.minlength">need 1 uppercase + 1 digit</div>
+          <div class="ok" ng-show="ef.pw.$valid">strong enough</div>
+        </div>
+        <div ng-show="vm.e.pw.length > 0">
+          <div class="str-bar"><div class="str-fill" ng-style="{'width':vm.str.pct+'%','background':vm.str.col}"></div></div>
+          <div class="str-lbl">strength: <strong ng-style="{'color':vm.str.col}">{{vm.str.lbl}}</strong></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" name="p2" ng-model="vm.e.p2" placeholder="repeat password">
+        <div class="err" ng-show="vm.e.pw && vm.e.p2 && vm.e.pw !== vm.e.p2">passwords do not match</div>
+        <div class="ok" ng-show="vm.e.pw && vm.e.p2 && vm.e.pw === vm.e.p2">passwords match</div>
+      </div>
+    </form>
+  </div>
+  <div class="col">
+    <div class="sl">Error Message Pattern</div>
+    <span class="ctag w">ng-show + $error</span>
+    <div class="code"><span class="tg">&lt;input</span>
+  <span class="at">type</span>=<span class="vl">"email"</span>  <span class="at">name</span>=<span class="vl">"email"</span>
+  <span class="kw">ng-model</span>=<span class="vl">"vm.email"</span>  <span class="kw">required</span>
+<span class="tg">&gt;</span>
+
+<span class="cm">// only show after user typed ($dirty)</span>
+<span class="tg">&lt;div</span> <span class="kw">ng-show</span>=<span class="vl">"f.email.$dirty"</span><span class="tg">&gt;</span>
+
+  <span class="tg">&lt;span</span> <span class="kw">ng-show</span>=<span class="vl">"f.email.$error.required"</span><span class="tg">&gt;</span>
+    Required
+  <span class="tg">&lt;/span&gt;</span>
+
+  <span class="tg">&lt;span</span> <span class="kw">ng-show</span>=<span class="vl">"f.email.$error.email"</span><span class="tg">&gt;</span>
+    Bad format
+  <span class="tg">&lt;/span&gt;</span>
+
+<span class="tg">&lt;/div&gt;</span></div>
+    <div class="sl" style="margin-top:1.4rem">$error dump</div>
+    <div class="mirror">ef.fn.$error = <span class="v">{{ef.fn.$error|json}}</span>
+ef.pw.$error = <span class="v">{{ef.pw.$error|json}}</span></div>
+  </div>
+</div>
+
+<!-- TAB 5 -->
+<div class="wrap fade" ng-if="vm.tab===5">
+  <div class="col">
+    <div class="sl">
+      Registration Form
+      <span class="ebadge" ng-show="rf.$invalid">{{vm.errCount(rf.$error)}} error(s)</span>
+    </div>
+    <span class="ctag g">concept // ng-submit</span>
+    <form name="rf" ng-submit="vm.submit(rf)" novalidate ng-show="!vm.done">
+      <div class="field">
+        <label>Full Name*</label>
+        <input type="text" name="rn" ng-model="vm.r.name" required minlength="3" placeholder="your name">
+        <div class="err" ng-show="rf.rn.$dirty && rf.rn.$error.required">required</div>
+        <div class="err" ng-show="rf.rn.$dirty && rf.rn.$error.minlength">min 3 chars</div>
+      </div>
+      <div class="field">
+        <label>Email*</label>
+        <input type="email" name="re" ng-model="vm.r.email" required placeholder="user@example.com">
+        <div class="err" ng-show="rf.re.$dirty && rf.re.$error.required">required</div>
+        <div class="err" ng-show="rf.re.$dirty && rf.re.$error.email">invalid email</div>
+      </div>
+      <div class="field">
+        <label>Role*</label>
+        <select name="rr" ng-model="vm.r.role" required>
+          <option value="">— choose role —</option>
+          <option value="Developer">Developer</option>
+          <option value="Designer">Designer</option>
+          <option value="Architect">Architect</option>
+          <option value="Manager">Manager</option>
+        </select>
+        <div class="err" ng-show="rf.rr.$dirty && rf.rr.$error.required">please select a role</div>
+      </div>
+      <div class="field">
+        <label>Message (optional, max 200)</label>
+        <textarea name="rm" ng-model="vm.r.msg" maxlength="200" placeholder="say something…"></textarea>
+        <div class="ccount">{{(vm.r.msg||'').length}} / 200</div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-p" ng-disabled="rf.$invalid">[ submit ]</button>
+        <button type="button" class="btn btn-s" ng-click="vm.reset(rf)">[ reset ]</button>
+      </div>
+      <p style="font-size:.62rem;color:var(--muted);margin-top:.75rem">Submit disabled while <span class="pill">rf.$invalid</span> is true.</p>
+    </form>
+    <div ng-show="vm.done" class="fade">
+      <div class="success">
+        <span class="tick">✓</span>
+        <h3>Transmission complete</h3>
+        <p>ng-submit fired — payload captured</p>
+      </div>
+      <button type="button" class="btn btn-s" style="margin-top:1rem;width:100%" ng-click="vm.done=false;vm.r={}">[ transmit again ]</button>
+    </div>
+  </div>
+  <div class="col">
+    <div class="sl">Controller + Payload</div>
+    <span class="ctag w">$scope.submitForm()</span>
+    <div class="mirror" style="white-space:pre;font-size:.7rem;min-height:96px">{{vm.done?(vm.payload|json):'// awaiting submission…\n// fill form and hit [ submit ]'}}</div>
+    <div class="sl" style="margin-top:1.4rem">Form validity</div>
+    <div class="mirror">rf.$valid   = <span class="v">{{rf.$valid|json}}</span>
+rf.$invalid = <span class="v">{{rf.$invalid|json}}</span>
+rf.$dirty   = <span class="v">{{rf.$dirty|json}}</span></div>
+    <div class="sl" style="margin-top:1.4rem">Controller logic</div>
+    <div class="code"><span class="kw">vm</span>.submitForm = <span class="kw">function</span>(form) {
+  <span class="kw">if</span> (form.<span class="at">$invalid</span>) <span class="kw">return</span>;
+  <span class="cm">// safe — send to API ✓</span>
+  vm.payload = {
+    name:  vm.r.name,
+    email: vm.r.email,
+    role:  vm.r.role,
+    ts:    <span class="kw">new</span> Date().toISOString()
+  };
+  vm.done = <span class="vl">true</span>;
+};</div>
+  </div>
+</div>
+
+<script>
+angular.module('ngFormsApp',[])
+.controller('Ctrl',function(){
+  var vm=this;
+  vm.tab=1;
+  vm.u={};
+  vm.v={};
+  vm.s={};
+  vm.e={};
+  vm.str={pct:0,lbl:'—',col:'#444'};
+  vm.calcStr=function(){
+    var p=vm.e.pw||'',s=0;
+    if(p.length>=8)s++;
+    if(/[A-Z]/.test(p))s++;
+    if(/\d/.test(p))s++;
+    if(/[^A-Za-z0-9]/.test(p))s++;
+    var m=[
+      {pct:0,  lbl:'too weak',   col:'#ff4444'},
+      {pct:25, lbl:'weak',       col:'#ff4444'},
+      {pct:50, lbl:'fair',       col:'#ffaa00'},
+      {pct:75, lbl:'strong',     col:'#aadd00'},
+      {pct:100,lbl:'very strong',col:'#b8ff57'}
+    ];
+    vm.str=m[s];
+  };
+  vm.r={};
+  vm.done=false;
+  vm.payload=null;
+  vm.submit=function(f){
+    if(f.$invalid)return;
+    vm.payload={name:vm.r.name,email:vm.r.email,role:vm.r.role,message:vm.r.msg||'',submittedAt:new Date().toISOString()};
+    vm.done=true;
+  };
+  vm.reset=function(f){
+    vm.r={};vm.done=false;vm.payload=null;
+    if(f)f.$setPristine();
+  };
+  vm.errCount=function(e){return e?Object.keys(e).length:0};
+});
+</script>
+</body>
+</html>
